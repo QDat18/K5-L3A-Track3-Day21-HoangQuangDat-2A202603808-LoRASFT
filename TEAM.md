@@ -4,7 +4,7 @@ Tên nhóm: Cá nhân · Lớp: L3A · Repo: K5-L3A-Track3-Day21-HoangQuangDat-2
 
 | STT | Họ và tên | MSSV | Vai trò | Đã nộp link LMS |
 |---|---|---|---|---|
-| 1 | Hoàng Quang Đạt (trưởng nhóm) | 2A202603808 | Cá nhân (toàn bộ bài lab) | chưa |
+| 1 | Hoàng Quang Đạt (trưởng nhóm) | 2A202603808 | Cá nhân (toàn bộ bài lab) | có |
 
 # Cá nhân
 
