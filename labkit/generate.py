@@ -67,7 +67,7 @@ class HFBackend:
         self.tok.padding_side = "left"
         if self.tok.pad_token_id is None:       # some free-track models ship without a pad token
             self.tok.pad_token = self.tok.eos_token
-        model = AutoModelForCausalLM.from_pretrained(model_id, dtype=dtype).to(self.dev)
+        model = AutoModelForCausalLM.from_pretrained(model_id, dtype=dtype, use_kernels=False).to(self.dev)
         if adapter:
             from peft import PeftModel
             model = PeftModel.from_pretrained(model, adapter)

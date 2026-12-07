@@ -30,7 +30,7 @@ def merge(adapter_dir: str, out_dir: str, model_id: str = "Qwen/Qwen3-0.6B") -> 
     import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    base = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.float16)
+    base = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.float16, use_kernels=False)
     model = PeftModel.from_pretrained(base, str(ROOT / adapter_dir)).merge_and_unload()
     out = ROOT / out_dir
     model.save_pretrained(out, safe_serialization=True)
@@ -62,10 +62,23 @@ def fetch_converter(dest: Path | None = None) -> Path:
 
 
 def fetch_binaries() -> dict:
-    """Linux/Colab: download the prebuilt CPU build of the pinned tag (no compile)."""
-    if platform.system() != "Linux":
+    """Linux/Colab/Windows: download the prebuilt build of the pinned tag (no compile)."""
+    sys_name = platform.system()
+    if sys_name not in ("Linux", "Windows"):
         raise RuntimeError("on macOS: `brew install llama.cpp` (ships llama-quantize and llama-server)")
     dest = ROOT / ".llama-bin"
+    if sys_name == "Windows":
+        if not list(dest.rglob("llama-server.exe")):
+            import zipfile
+            dest.mkdir(exist_ok=True)
+            url = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_TAG}/llama-{LLAMA_TAG}-bin-win-cpu-x64.zip"
+            zp = dest / "llama.zip"
+            print(f"downloading {url}")
+            urllib.request.urlretrieve(url, zp)
+            with zipfile.ZipFile(zp) as zf:
+                zf.extractall(dest)
+        exe = {p.stem: str(p) for p in dest.rglob("llama-*.exe") if p.is_file()}
+        return {"quantize": exe.get("llama-quantize"), "server": exe.get("llama-server")}
     if not list(dest.rglob("llama-server")):
         dest.mkdir(exist_ok=True)
         # GPU box (Colab T4): the CUDA build, so -ngl 99 serves on the GPU; otherwise the CPU build.
